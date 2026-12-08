@@ -42,7 +42,7 @@ if (paramSilent) {
     logger.success = function () {};
 }
 
-if (!module.parent) {
+if (require.main === module) {
     var showHelp = function () {
         logger.log([
             '',
