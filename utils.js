@@ -13,14 +13,14 @@ const logger = createNoteDownInstance();
 logger.removeOption('showLogLine');
 var chalk = logger.chalk;
 
-var utils = {
+const utils = {
     logger,
 
     // https://github.com/sindresorhus/strip-bom/blob/f01a9435b8e7d31bb2bd757e67436d0a1864db0e/index.js
     // Catches EFBBBF (UTF-8 BOM) because the buffer-to-string
     // conversion translates it to FEFF (UTF-16 BOM)
     stripBom: function (string) {
-        if (string.charCodeAt(0) === 0xFEFF) {
+        if (string.codePointAt(0) === 0xFEFF) {
             return string.slice(1);
         }
         return string;
@@ -104,7 +104,7 @@ var utils = {
             // LAZY: This approach is simple enough and seems to work well for the common known cases.
             //       As and when any issues are encountered, this code can be improved.
             code = String(code).split('//# sourceMappingURL=')[0];
-            data.consoleCommand = data.consoleCommand || {};
+            data.consoleCommand ||= {};
             data.consoleCommand.sourceMappingUrl = 'Note: Removed "sourceMappingURL"';
         }
 
@@ -125,7 +125,7 @@ var utils = {
 
             if (typeof ((terserOptionsToUse || {}).format || {}).comments === 'undefined') {
                 try {
-                    terserOptionsToUse.format = terserOptionsToUse.format || {};
+                    terserOptionsToUse.format ||= {};
                     terserOptionsToUse.format.comments = function (_, comment) {
                         if (
                             comment.value.charAt(0) === '!' ||
@@ -167,7 +167,7 @@ var utils = {
             }
 
             data.code = result.code || code;
-            data.consoleCommand = data.consoleCommand || {};
+            data.consoleCommand ||= {};
             data.consoleCommand.minifyJs = consoleCommand;
         } else {
             data.code = code;

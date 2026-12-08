@@ -236,7 +236,7 @@ var main = function (params) {
                 toFlat = true;
             }
 
-            if ((typeof from === 'string' || Array.isArray(from)) && typeof to === 'string') {
+            if (typeof to === 'string' && (typeof from === 'string' || Array.isArray(from))) {
                 return {
                     intendedFrom: from,
                     intendedTo: to,
@@ -697,7 +697,7 @@ var main = function (params) {
                             callback();
                         });
                     } else {
-                        callback();
+                        return callback();
                     }
                 },
                 function () {
