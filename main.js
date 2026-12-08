@@ -641,9 +641,9 @@ var main = function (params) {
                                         {
                                             notifyAboutAvailableChange
                                         },
-                                        function (appendToSuccessMessage) {
+                                        function (appendToSuccessMessage = '') {
                                             if (avoidedFileOverwrite) {
-                                                logger.log(successMessageAvoidedFileOverwrite + (appendToSuccessMessage || '') + printTo);
+                                                logger.log(successMessageAvoidedFileOverwrite + appendToSuccessMessage + printTo);
                                             } else {
                                                 // Copying value of "destFileDoesNotExist" to "destFileDidNotExist" since that has a better
                                                 // sematic name for the given context
@@ -651,7 +651,7 @@ var main = function (params) {
                                                 if (destFileDidNotExist) {
                                                     logger.log(successMessage + typeString + printFromTo);
                                                 } else {
-                                                    logger.log(successMessage + typeString + (appendToSuccessMessage || '') + printFromTo);
+                                                    logger.log(successMessage + typeString + appendToSuccessMessage + printFromTo);
                                                 }
                                             }
                                             cb();
