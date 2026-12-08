@@ -14,8 +14,6 @@
     },
     "files": [
         ".editorconfig",
-        ".eslintignore",
-        ".eslintrc",
         ".nvmrc",
         "index.js",
         "LICENSE",
