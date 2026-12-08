@@ -25,15 +25,12 @@ module.exports = [
         files: ['test/test.js'],
         languageOptions: {
             globals: {
-                ...globals.mocha
+                ...globals.vitest
             }
         },
         rules: {
             // Keep the hand-aligned columns in the path.join(...) blocks
-            '@stylistic/no-multi-spaces': 'off',
-
-            // Mocha passes its context as `this` (eg: `this.timeout()`)
-            'unicorn/no-this-outside-of-class': 'off'
+            '@stylistic/no-multi-spaces': 'off'
         }
     }
 ];

@@ -1,16 +1,9 @@
 /* eslint-disable no-restricted-globals -- CommonJS test file; __dirname is valid here */
 
+const fs = require('node:fs');
 const path = require('node:path');
 
 const shell = require('shelljs');
-
-const chai = require('chai');
-const chaiFiles = require('chai-files');
-
-chai.use(chaiFiles);
-
-const expect = chai.expect;
-const file = chaiFiles.file;
 
 const { rimrafSync } = require('rimraf');
 
@@ -38,10 +31,30 @@ const runCommand = function (command, cwd) {
     });
 };
 
+// Compares two files byte by byte; on a mismatch it reports both paths, both sizes and the first differing byte,
+// instead of a diff of the (possibly large) file contents
+expect.extend({
+    toHaveSameContentsAs(actualPath, expectedPath) {
+        const actual = fs.readFileSync(actualPath);
+        const expected = fs.readFileSync(expectedPath);
+        const pass = actual.equals(expected);
+        let detail = '';
+        if (!pass) {
+            let index = 0;
+            while (index < actual.length && index < expected.length && actual[index] === expected[index]) {
+                index++;
+            }
+            detail = ` (sizes: ${actual.length} vs ${expected.length} bytes; first difference at byte ${index})`;
+        }
+        return {
+            pass,
+            message: () => `expected ${actualPath} ${pass ? 'not ' : ''}to have the same contents as ${expectedPath}${detail}`
+        };
+    }
+});
+
 describe('package', function () {
     describe('copy-files-from-to', function () {
-        this.timeout(10000);
-
         // If there would be an error in require, the code would not reach this point
         it('should load fine when using require', function () {
         });
@@ -63,9 +76,9 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, basicUsageDir);
 
-            expect(file(jqueryJs)).to.equal(file(jqueryJsOriginal));
-            expect(file(consolePanelJs)).to.equal(file(consolePanelJsOriginal));
-            expect(file(consolePanelCss)).to.equal(file(consolePanelCssOriginal));
+            expect(jqueryJs).toHaveSameContentsAs(jqueryJsOriginal);
+            expect(consolePanelJs).toHaveSameContentsAs(consolePanelJsOriginal);
+            expect(consolePanelCss).toHaveSameContentsAs(consolePanelCssOriginal);
         });
 
         it('should be able to copy files from a cjson config', async function () {
@@ -95,16 +108,16 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, advancedUsageDir);
 
-            expect(file(underscoreJs)).to.equal(file(underscoreJsOriginal));
-            expect(file(consolePanelJs)).to.equal(file(consolePanelJsOriginal));
+            expect(underscoreJs).toHaveSameContentsAs(underscoreJsOriginal);
+            expect(consolePanelJs).toHaveSameContentsAs(consolePanelJsOriginal);
 
-            expect(file(aJpg)).to.equal(file(aJpgOriginal));
-            expect(file(bJpg)).to.equal(file(bJpgOriginal));
-            expect(file(cTxt)).to.equal(file(cTxtOriginal));
+            expect(aJpg).toHaveSameContentsAs(aJpgOriginal);
+            expect(bJpg).toHaveSameContentsAs(bJpgOriginal);
+            expect(cTxt).toHaveSameContentsAs(cTxtOriginal);
 
-            expect(file(aJpgFlat)).to.equal(file(aJpgOriginal));
-            expect(file(bJpgFlat)).to.equal(file(bJpgOriginal));
-            expect(file(cTxtFlat)).to.equal(file(cTxtOriginal));
+            expect(aJpgFlat).toHaveSameContentsAs(aJpgOriginal);
+            expect(bJpgFlat).toHaveSameContentsAs(bJpgOriginal);
+            expect(cTxtFlat).toHaveSameContentsAs(cTxtOriginal);
         });
 
         it('should be able to copy a file in custom mode', async function () {
@@ -118,7 +131,7 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN + ' --mode pre-production', dirToUse);
 
-            expect(file(underscoreJsMap)).to.equal(file(underscoreJsMapOriginal));
+            expect(underscoreJsMap).toHaveSameContentsAs(underscoreJsMapOriginal);
         });
 
         it('should be able to copy files from parent folder', async function () {
@@ -139,11 +152,11 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(consolePanelJsGlob1)).to.equal(file(consolePanelJsOriginal));
-            expect(file(consolePanelCssGlob1)).to.equal(file(consolePanelCssOriginal));
+            expect(consolePanelJsGlob1).toHaveSameContentsAs(consolePanelJsOriginal);
+            expect(consolePanelCssGlob1).toHaveSameContentsAs(consolePanelCssOriginal);
 
-            expect(file(consolePanelJsGlob2)).to.equal(file(consolePanelJsOriginal));
-            expect(file(consolePanelCssGlob2)).to.equal(file(consolePanelCssOriginal));
+            expect(consolePanelJsGlob2).toHaveSameContentsAs(consolePanelJsOriginal);
+            expect(consolePanelCssGlob2).toHaveSameContentsAs(consolePanelCssOriginal);
         });
 
         it('should be able to read copy instructions from package.json file as a fallback', async function () {
@@ -159,7 +172,7 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(jqueryJs)).to.equal(file(jqueryJsOriginal));
+            expect(jqueryJs).toHaveSameContentsAs(jqueryJsOriginal);
         });
 
         it('should be able to copy a directory', async function () {
@@ -182,11 +195,11 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(dir1File1Target)).to.equal(file(dir1File1Source));
-            expect(file(dir1File2Target)).to.equal(file(dir1File2Source));
+            expect(dir1File1Target).toHaveSameContentsAs(dir1File1Source);
+            expect(dir1File2Target).toHaveSameContentsAs(dir1File2Source);
 
-            expect(file(dir2File1Target)).to.equal(file(dir2File1Source));
-            expect(file(dir2File2Target)).to.equal(file(dir2File2Source));
+            expect(dir2File1Target).toHaveSameContentsAs(dir2File1Source);
+            expect(dir2File2Target).toHaveSameContentsAs(dir2File2Source);
         });
 
         it('should be able to copy files to a directory', async function () {
@@ -211,13 +224,13 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(file1TxtTarget)).to.equal(file(file1TxtSource));
-            expect(file(file2TxtTarget)).to.equal(file(file2TxtSource));
+            expect(file1TxtTarget).toHaveSameContentsAs(file1TxtSource);
+            expect(file2TxtTarget).toHaveSameContentsAs(file2TxtSource);
 
-            expect(file(readme1MdTarget)).to.equal(file(readme1MdSource));
-            expect(file(readme2MdTarget)).to.equal(file(readme2MdSource));
+            expect(readme1MdTarget).toHaveSameContentsAs(readme1MdSource);
+            expect(readme2MdTarget).toHaveSameContentsAs(readme2MdSource);
 
-            expect(file(webFileTarget)).to.equal(file(webFileSource));
+            expect(webFileTarget).toHaveSameContentsAs(webFileSource);
         });
 
         it('should be able to minify a JS file', async function () {
@@ -232,7 +245,7 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(consolePanelJs)).to.equal(file(consolePanelJsOriginal));
+            expect(consolePanelJs).toHaveSameContentsAs(consolePanelJsOriginal);
         });
 
         it('should be able to minify a JS file when minifyJs is set via toMode', async function () {
@@ -247,7 +260,7 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(sampleJs)).to.equal(file(sampleJsOriginal));
+            expect(sampleJs).toHaveSameContentsAs(sampleJsOriginal);
         });
 
         it('should be able to minify a JS file with custom terser options', async function () {
@@ -262,7 +275,7 @@ describe('package', function () {
 
             await runCommand(COMMAND_TO_RUN, cwdToUse);
 
-            expect(file(consolePanelJs)).to.equal(file(consolePanelJsOriginal));
+            expect(consolePanelJs).toHaveSameContentsAs(consolePanelJsOriginal);
         });
     });
 });
