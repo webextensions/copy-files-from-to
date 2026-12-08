@@ -178,22 +178,23 @@ const utils = {
 
     readContents: function (sourceFullPath, cb) {
         if (utils.isRemoteResource(sourceFullPath)) {
-            axios({
-                method: 'get',
-                url: sourceFullPath,
-                responseType: 'arraybuffer',
-                timeout: 30000
-            })
-                .then(function (response) {
+            (async function () {
+                try {
+                    const response = await axios({
+                        method: 'get',
+                        url: sourceFullPath,
+                        responseType: 'arraybuffer',
+                        timeout: 30000
+                    });
                     if (response.status === 200) {
                         cb(null, response.data, 'remote');
                     } else {
                         cb('Unexpected statusCode (' + response.status + ') for response of: ' + sourceFullPath);
                     }
-                })
-                .catch(function (err) {
+                } catch (err) {
                     cb(err);
-                });
+                }
+            })();
         } else {
             try {
                 var rawContents = fs.readFileSync(sourceFullPath);
