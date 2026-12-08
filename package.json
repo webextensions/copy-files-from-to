@@ -84,7 +84,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
-        "chai": "=4.5.0",
+        "chai": "^6.3.0",
         "chai-files": "^1.4.0",
         "eslint": "^9.39.5",
         "globals": "^16.5.0",
