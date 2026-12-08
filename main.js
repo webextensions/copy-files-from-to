@@ -267,7 +267,7 @@ var main = function (params) {
                         return unixify(path.join(configFileSourceDirectory, from));
                     }()),
                     to: (
-                        (to.charAt(to.length - 1) === '/') ?
+                        (to.at(-1) === '/') ?
                             unixify(path.join(configFileSourceDirectory, to)) + '/' :
                             unixify(path.join(configFileSourceDirectory, to))
                     ),
@@ -402,7 +402,7 @@ var main = function (params) {
 
         copyFiles = copyFiles.map((copyFile) => {
             if (
-                copyFile.to.charAt(copyFile.to.length - 1) === '/' &&
+                copyFile.to.at(-1) === '/' &&
                 !isGlob(copyFile.intendedFrom)
             ) {
                 copyFile.to = path.join(copyFile.to, path.basename(copyFile.from));
