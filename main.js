@@ -83,19 +83,21 @@ const main = function (params) {
         for (let i = 0; i < copyFiles.length; i++) {
             const copyFile = copyFiles[i];
             const from = copyFile.from;
-            if (from && typeof from === 'object') {
-                const modes = Object.keys(from);
-                for (let j = 0; j < modes.length; j++) {
-                    const thisMode = modes[j],
-                        fromMode = from[thisMode];
-                    if (fromMode.src && fromMode.latest) {
-                        const ob = {
-                            src: fromMode.src,
-                            latest: fromMode.latest
-                        };
-                        arrFromAndLatest.push(ob);
-                    }
+            if (!(from && typeof from === 'object')) {
+                continue;
+            }
+            const modes = Object.keys(from);
+            for (let j = 0; j < modes.length; j++) {
+                const thisMode = modes[j],
+                    fromMode = from[thisMode];
+                if (!(fromMode.src && fromMode.latest)) {
+                    continue;
                 }
+                const ob = {
+                    src: fromMode.src,
+                    latest: fromMode.latest
+                };
+                arrFromAndLatest.push(ob);
             }
         }
 
@@ -322,78 +324,80 @@ const main = function (params) {
         copyFiles = (function () {
             const arr = [];
             for (const copyFile of copyFiles) {
-                if (copyFile && copyFile.from) {
-                    const entries = (function () {
-                        if (
-                            typeof copyFile.from === 'string' &&
-                            !utils.isRemoteResource(copyFile.from)
-                        ) {
-                            // https://stackoverflow.com/questions/15630770/node-js-check-if-path-is-file-or-directory/15630832#15630832
-                            const flagDirExists = (
-                                fs.existsSync(copyFile.from) &&
-                                fs.lstatSync(copyFile.from).isDirectory()
-                            );
-                            if (flagDirExists) {
-                                copyFile.from = path.resolve(copyFile.from, '**/*');
-                                copyFile.flagFromIsDirectory = true;
-                            }
-                        }
+                if (!(copyFile && copyFile.from)) {
+                    continue;
+                }
 
-                        if (typeof copyFile.from === 'string' && isGlob(copyFile.from)) {
-                            // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
-                            const escapedCopyFileFrom = copyFile.from.replace(/\(/g, '\\(');
-                            return fastGlob.sync([escapedCopyFileFrom], { dot: !copyFilesSettings.ignoreDotFilesAndFolders });
-                        } else if (copyFile.from.globPatterns) {
-                            // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
-                            const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( (globPattern) => globPattern.replace(/\(/g, '\\(') );
-                            return fastGlob.sync(
-                                escapedCopyFileFromGlobPatterns,
-                                Object.assign({ dot: !copyFilesSettings.ignoreDotFilesAndFolders }, copyFile.from.globSettings)
-                            );
-                        } else {
-                            return null;
+                const entries = (function () {
+                    if (
+                        typeof copyFile.from === 'string' &&
+                        !utils.isRemoteResource(copyFile.from)
+                    ) {
+                        // https://stackoverflow.com/questions/15630770/node-js-check-if-path-is-file-or-directory/15630832#15630832
+                        const flagDirExists = (
+                            fs.existsSync(copyFile.from) &&
+                            fs.lstatSync(copyFile.from).isDirectory()
+                        );
+                        if (flagDirExists) {
+                            copyFile.from = path.resolve(copyFile.from, '**/*');
+                            copyFile.flagFromIsDirectory = true;
                         }
-                    }());
-                    if (entries && entries.length) {
-                        for (const entry of entries) {
-                            const ob = JSON.parse(JSON.stringify(copyFile));
-                            ob.from = entry;
+                    }
 
-                            let intendedFrom = ob.intendedFrom;
-                            if (Array.isArray(intendedFrom)) {
-                                intendedFrom = intendedFrom[0];
-                            }
-                            let targetTo = unixify(
-                                path.relative(
-                                    path.join(
-                                        configFileSourceDirectory,
-                                        globParent(intendedFrom)
-                                    ),
-                                    ob.from
-                                )
-                            );
-                            if (ob.flagFromIsDirectory) {
-                                targetTo = path.relative(path.join(path.dirname(targetTo), '..'), targetTo);
-                            }
-                            if (copyFile.toFlat) {
-                                const fileName = path.basename(targetTo);
-                                targetTo = fileName;
-                            }
-
-                            ob.to = unixify(
-                                path.join(
-                                    ob.to,
-                                    targetTo
-                                )
-                            );
-                            arr.push(ob);
-                        }
+                    if (typeof copyFile.from === 'string' && isGlob(copyFile.from)) {
+                        // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
+                        const escapedCopyFileFrom = copyFile.from.replace(/\(/g, '\\(');
+                        return fastGlob.sync([escapedCopyFileFrom], { dot: !copyFilesSettings.ignoreDotFilesAndFolders });
+                    } else if (copyFile.from.globPatterns) {
+                        // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
+                        const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( (globPattern) => globPattern.replace(/\(/g, '\\(') );
+                        return fastGlob.sync(
+                            escapedCopyFileFromGlobPatterns,
+                            Object.assign({ dot: !copyFilesSettings.ignoreDotFilesAndFolders }, copyFile.from.globSettings)
+                        );
                     } else {
-                        if (copyFile.from.globPatterns) {
-                            // do nothing
-                        } else {
-                            arr.push(copyFile);
+                        return null;
+                    }
+                }());
+                if (entries && entries.length) {
+                    for (const entry of entries) {
+                        const ob = JSON.parse(JSON.stringify(copyFile));
+                        ob.from = entry;
+
+                        let intendedFrom = ob.intendedFrom;
+                        if (Array.isArray(intendedFrom)) {
+                            intendedFrom = intendedFrom[0];
                         }
+                        let targetTo = unixify(
+                            path.relative(
+                                path.join(
+                                    configFileSourceDirectory,
+                                    globParent(intendedFrom)
+                                ),
+                                ob.from
+                            )
+                        );
+                        if (ob.flagFromIsDirectory) {
+                            targetTo = path.relative(path.join(path.dirname(targetTo), '..'), targetTo);
+                        }
+                        if (copyFile.toFlat) {
+                            const fileName = path.basename(targetTo);
+                            targetTo = fileName;
+                        }
+
+                        ob.to = unixify(
+                            path.join(
+                                ob.to,
+                                targetTo
+                            )
+                        );
+                        arr.push(ob);
+                    }
+                } else {
+                    if (copyFile.from.globPatterns) {
+                        // do nothing
+                    } else {
+                        arr.push(copyFile);
                     }
                 }
             }
@@ -669,15 +673,17 @@ const main = function (params) {
         };
 
         const done = function (warningsEncountered) {
-            if (warningsEncountered) {
-                if (warningsEncountered === 1) {
-                    logger.warn('\nEncountered ' + warningsEncountered + ' warning. Please check.');
-                } else {
-                    logger.warn('\nEncountered ' + warningsEncountered + ' warnings. Please check.');
-                }
-                logger.error('Error: Please resolve the above mentioned warnings. Exiting with code 1.');
-                process.exit(1);
+            if (!warningsEncountered) {
+                return;
             }
+
+            if (warningsEncountered === 1) {
+                logger.warn('\nEncountered ' + warningsEncountered + ' warning. Please check.');
+            } else {
+                logger.warn('\nEncountered ' + warningsEncountered + ' warnings. Please check.');
+            }
+            logger.error('Error: Please resolve the above mentioned warnings. Exiting with code 1.');
+            process.exit(1);
         };
 
         if (copyFiles.length) {
