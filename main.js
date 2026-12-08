@@ -261,7 +261,7 @@ var main = function (params) {
                             }
                             return {
                                 globPatterns,
-                                globSettings,
+                                globSettings
                             };
                         }
                         return unixify(path.join(configFileSourceDirectory, from));
@@ -323,7 +323,7 @@ var main = function (params) {
             var arr = [];
             for (const copyFile of copyFiles) {
                 if (copyFile && copyFile.from) {
-                    var entries = function() {
+                    var entries = (function () {
                         if (
                             typeof copyFile.from === 'string' &&
                             !utils.isRemoteResource(copyFile.from)
@@ -345,7 +345,7 @@ var main = function (params) {
                             return fastGlob.sync([escapedCopyFileFrom], { dot: !copyFilesSettings.ignoreDotFilesAndFolders });
                         } else if (copyFile.from.globPatterns) {
                             // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
-                            const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( globPattern => globPattern.replace(/\(/g, '\\(') );
+                            const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( (globPattern) => globPattern.replace(/\(/g, '\\(') );
                             return fastGlob.sync(
                                 escapedCopyFileFromGlobPatterns,
                                 Object.assign({ dot: !copyFilesSettings.ignoreDotFilesAndFolders }, copyFile.from.globSettings)
@@ -353,7 +353,7 @@ var main = function (params) {
                         } else {
                             return null;
                         }
-                    }();
+                    }());
                     if (entries && entries.length) {
                         for (const entry of entries) {
                             var ob = JSON.parse(JSON.stringify(copyFile));
@@ -373,7 +373,7 @@ var main = function (params) {
                                 )
                             );
                             if (ob.flagFromIsDirectory) {
-                                targetTo = path.relative(path.join(path.dirname(targetTo),'..'), targetTo);
+                                targetTo = path.relative(path.join(path.dirname(targetTo), '..'), targetTo);
                             }
                             if (copyFile.toFlat) {
                                 var fileName = path.basename(targetTo);
@@ -429,7 +429,7 @@ var main = function (params) {
                 (fileExists && overwriteIfFileAlreadyExists)
             ) {
                 try {
-                    if (to[to.length-1] === '/') {
+                    if (to[to.length - 1] === '/') {
                         var stats = fs.statSync(to);
                         if (stats.isDirectory()) {
                             if (typeof intendedFrom === 'string' && !isGlob(intendedFrom)) {
@@ -563,9 +563,9 @@ var main = function (params) {
                 to = copyFile.to;
 
             var printFrom = ' ' + chalk.gray(utils.getRelativePath(cwd, from));
-            var printFromToOriginal =  ' ' + chalk.gray(utils.getRelativePath(cwd, to));
+            var printFromToOriginal = ' ' + chalk.gray(utils.getRelativePath(cwd, to));
 
-            var successMessage = ' ' + chalk.green('✔') + ` Copied `,
+            var successMessage = ' ' + chalk.green('✔') + ' Copied ',
                 successMessageAvoidedFileOverwrite = ' ' + chalk.green('✔') + chalk.gray(' Already exists'),
                 errorMessageCouldNotReadFromSrc = ' ' + chalk.red('✗') + ' Could not read',
                 errorMessageFailedToCopy = ' ' + chalk.red('✗') + ' Failed to copy';
@@ -591,7 +591,7 @@ var main = function (params) {
                             logger.error(errorMessageFailedToCopy + printFrom + ' to' + printFromToOriginal);
                             if (bail) {
                                 logger.error(`An error occurred in reading file (From: ${copyFile.from} ; To: ${copyFile.to}).`);
-                                logger.error(`Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.`);
+                                logger.error('Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.');
                                 process.exit(1);
                             }
                         }
@@ -625,7 +625,7 @@ var main = function (params) {
                                     logger.error(errorMessageFailedToCopy + printFromTo);
                                     if (bail) {
                                         logger.error(`An error occurred in writing file (From: ${copyFile.from} ; To: ${copyFile.to}).`);
-                                        logger.error(`Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.`);
+                                        logger.error('Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.');
                                         process.exit(1);
                                     }
                                     cb();

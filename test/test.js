@@ -22,12 +22,12 @@ const SILENT = true;
 // const COMMAND_TO_RUN = 'node --inspect-brk ' + path.join(__dirname, '..', 'index.js'); // DEV-HELPER: DEBUG-HELPER:
 const COMMAND_TO_RUN = path.join(__dirname, '..', 'index.js');
 
-describe('package', function() {
-    describe('copy-files-from-to', function() {
+describe('package', function () {
+    describe('copy-files-from-to', function () {
         this.timeout(10000);
 
         // If there would be an error in require, the code would not reach this point
-        it('should load fine when using require', function(done) {
+        it('should load fine when using require', function (done) {
             done();
         });
 

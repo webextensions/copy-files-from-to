@@ -17,7 +17,7 @@ module.exports = [
         },
 
         rules: {
-            indent: ["error", 4],
+            indent: ["error", 4, { SwitchCase: 1 }],
             "linebreak-style": ["error", "unix"],
             "no-console": "off",
             "no-debugger": "off",

@@ -26,15 +26,15 @@ const utils = {
         return string;
     },
 
-    getEncoding: function(contents) {
+    getEncoding: function (contents) {
         return isUtf8(contents) ? 'utf8' : 'binary';
     },
-    getColoredTypeString: function(encoding) {
+    getColoredTypeString: function (encoding) {
         switch (encoding) {
-        case 'remote': return chalk.cyan('remote');
-        case 'binary': return chalk.yellow('binary');
-        case 'utf8': return ' utf8 ';
-        default: return chalk.red(encoding);
+            case 'remote': return chalk.cyan('remote');
+            case 'binary': return chalk.yellow('binary');
+            case 'utf8': return ' utf8 ';
+            default: return chalk.red(encoding);
         }
     },
     isRemoteResource: function (resourcePath) {
@@ -73,9 +73,9 @@ const utils = {
         }
     },
 
-    ensureDirectoryExistence: function(dirPath) {
+    ensureDirectoryExistence: function (dirPath) {
         var dirname = (
-            dirPath[dirPath.length-1] === '/' ?
+            dirPath[dirPath.length - 1] === '/' ?
                 unixify(path.normalize(dirPath)) :
                 unixify(path.dirname(dirPath))
         );
@@ -199,9 +199,9 @@ const utils = {
             try {
                 var rawContents = fs.readFileSync(sourceFullPath);
                 var encoding = utils.getEncoding(rawContents);
-                var contents = encoding === 'binary'
-                    ? rawContents
-                    : rawContents.toString('utf8');
+                var contents = encoding === 'binary' ?
+                    rawContents :
+                    rawContents.toString('utf8');
                 cb(null, contents, encoding);
             } catch (e) {
                 cb(e);

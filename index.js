@@ -143,13 +143,13 @@ if (require.main === module) {
     }
 
     main({
-        paramVerbose: paramVerbose,
-        paramOutdated: paramOutdated,
-        paramWhenFileExists: paramWhenFileExists,
-        cwd: cwd,
-        copyFiles: copyFiles,
-        copyFilesSettings: copyFilesSettings,
-        configFileSourceDirectory: configFileSourceDirectory,
+        paramVerbose,
+        paramOutdated,
+        paramWhenFileExists,
+        cwd,
+        copyFiles,
+        copyFilesSettings,
+        configFileSourceDirectory,
         mode: argv.mode
     });
 }
