@@ -107,15 +107,14 @@ if (require.main === module) {
         }
     }
 
-    let configFileSource,
-        configFileSourceDirectory;
+    let configFileSource;
 
     if (configFile.indexOf('/') === 0 || configFile.indexOf('\\') === 0) { // readListFromFile has an absolute path
         configFileSource = configFile;
     } else { // readListFromFile has a relative path
         configFileSource = path.resolve(cwd, configFile);
     }
-    configFileSourceDirectory = unixify(path.dirname(configFileSource));
+    const configFileSourceDirectory = unixify(path.dirname(configFileSource));
 
     let cjsonText;
     try {

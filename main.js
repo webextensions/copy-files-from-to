@@ -109,10 +109,10 @@ const main = function (params) {
                 arrSrcAndLatest,
                 8,
                 function (srcAndLatest, callback) {
-                    let resourceSrc = srcAndLatest.src,
-                        resourceSrcContents = null;
-                    let resourceLatest = srcAndLatest.latest,
-                        resourceLatestContents = null;
+                    const resourceSrc = srcAndLatest.src;
+                    let resourceSrcContents = null;
+                    const resourceLatest = srcAndLatest.latest;
+                    let resourceLatestContents = null;
 
                     async.parallel(
                         [
@@ -411,8 +411,8 @@ const main = function (params) {
         });
 
         const writeContents = function (copyFile, options, cb) {
-            let to = copyFile.to,
-                intendedFrom = copyFile.intendedFrom;
+            let to = copyFile.to;
+            const intendedFrom = copyFile.intendedFrom;
             const contents = options.contents,
                 consoleCommand = options.consoleCommand,
                 overwriteIfFileAlreadyExists = options.overwriteIfFileAlreadyExists;
