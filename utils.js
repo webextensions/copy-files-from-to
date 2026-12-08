@@ -79,10 +79,10 @@ const utils = {
     },
 
     ensureDirectoryExistence: function (dirPath) {
-        const dirname = (
+        const dirname = unixify(
             dirPath.at(-1) === '/' ?
-                unixify(path.normalize(dirPath)) :
-                unixify(path.dirname(dirPath))
+                path.normalize(dirPath) :
+                path.dirname(dirPath)
         );
         if (!fs.existsSync(dirPath)) {
             try {

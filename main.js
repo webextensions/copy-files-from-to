@@ -251,10 +251,12 @@ const main = function (params) {
                             const globSettings = {};
                             for (const globPart of from) {
                                 if (typeof globPart === 'string') {
-                                    if (globPart.charAt(0) === '!')
-                                        globPatterns.push('!' + unixify(path.join(configFileSourceDirectory, globPart.slice(1))));
-                                    else
+                                    if (globPart.charAt(0) === '!') {
+                                        const negatedGlobPart = unixify(path.join(configFileSourceDirectory, globPart.slice(1)));
+                                        globPatterns.push('!' + negatedGlobPart);
+                                    } else {
                                         globPatterns.push(unixify(path.join(configFileSourceDirectory, globPart)));
+                                    }
                                 } else {
                                     Object.assign(globSettings, globPart);
                                 }
@@ -366,12 +368,13 @@ const main = function (params) {
                         if (Array.isArray(intendedFrom)) {
                             intendedFrom = intendedFrom[0];
                         }
+                        const globBaseDirectory = path.join(
+                            configFileSourceDirectory,
+                            globParent(intendedFrom)
+                        );
                         let targetTo = unixify(
                             path.relative(
-                                path.join(
-                                    configFileSourceDirectory,
-                                    globParent(intendedFrom)
-                                ),
+                                globBaseDirectory,
                                 ob.from
                             )
                         );
