@@ -89,9 +89,7 @@ if (!module.parent) {
         }
     }
 
-    var configFile = null;
-
-    configFile = argv.config;
+    var configFile = argv.config;
     if (!configFile) {
         if (fs.existsSync(path.resolve(cwd, 'copy-files-from-to.cjson'))) {
             configFile = 'copy-files-from-to.cjson';

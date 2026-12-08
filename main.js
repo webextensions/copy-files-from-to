@@ -201,7 +201,7 @@ var main = function (params) {
                 }
             }
 
-            var to = null,
+            var to,
                 skipTo = null,
                 removeSourceMappingURL = null,
                 toMode = null;

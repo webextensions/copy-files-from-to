@@ -83,11 +83,11 @@
         "yargs": "^18.2.1"
     },
     "devDependencies": {
-        "@eslint/js": "^9.39.5",
+        "@eslint/js": "^10.0.1",
         "chai": "^6.3.0",
         "chai-files": "^1.4.0",
-        "eslint": "^9.39.5",
-        "globals": "^16.5.0",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0",
         "mocha": "^11.8.0",
         "rimraf": "^6.1.4",
         "shelljs": "^0.10.0"
