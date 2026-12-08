@@ -1,4 +1,4 @@
-/* globals describe, it */
+/* eslint-disable no-restricted-globals -- CommonJS test file; __dirname is valid here */
 
 const path = require('node:path');
 

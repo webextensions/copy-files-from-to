@@ -1,5 +1,6 @@
 const globals = require('globals');
-const js = require('@eslint/js');
+
+const eslintConfigIronplateNode = require('eslint-config-ironplate/node.js').default;
 
 module.exports = [
     {
@@ -8,22 +9,31 @@ module.exports = [
             '!test/test.js'
         ]
     },
-    js.configs.recommended,
+
+    ...eslintConfigIronplateNode,
+
     {
         languageOptions: {
+            sourceType: 'commonjs',
             globals: {
                 ...globals.node
             }
-        },
+        }
+    },
 
+    {
+        files: ['test/test.js'],
+        languageOptions: {
+            globals: {
+                ...globals.mocha
+            }
+        },
         rules: {
-            indent: ["error", 4, { SwitchCase: 1 }],
-            "linebreak-style": ["error", "unix"],
-            "no-console": "off",
-            "no-debugger": "off",
-            "no-shadow": "off",
-            quotes: "off",
-            semi: ["error", "always"]
+            // Keep the hand-aligned columns in the path.join(...) blocks
+            '@stylistic/no-multi-spaces': 'off',
+
+            // Mocha passes its context as `this` (eg: `this.timeout()`)
+            'unicorn/no-this-outside-of-class': 'off'
         }
     }
 ];

@@ -78,6 +78,7 @@ if (require.main === module) {
 
     if (paramHelp) {
         showHelp();
+        // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
         process.exit(0);
     }
 
@@ -85,6 +86,7 @@ if (require.main === module) {
         logger.log(packageJson.name + ' version: ' + packageJson.version);
         logger.log('Node JS version: ' + nodeVersion);
         if (paramVersion) {
+            // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
             process.exit(0);
         }
     }
@@ -103,6 +105,7 @@ if (require.main === module) {
                 chalk.bold('Error:') + ' Please ensure that you have passed correct arguments. Exiting with error (code 1).'
             );
             showHelp();
+            // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
             process.exit(1);
         }
     }

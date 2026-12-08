@@ -361,6 +361,7 @@ const main = function (params) {
                 }());
                 if (entries && entries.length) {
                     for (const entry of entries) {
+                        // eslint-disable-next-line unicorn/prefer-structured-clone -- structuredClone throws on function-valued options from programmatic callers; the JSON copy drops them
                         const ob = JSON.parse(JSON.stringify(copyFile));
                         ob.from = entry;
 
@@ -597,6 +598,7 @@ const main = function (params) {
                             if (bail) {
                                 logger.error(`An error occurred in reading file (From: ${copyFile.from} ; To: ${copyFile.to}).`);
                                 logger.error('Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.');
+                                // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
                                 process.exit(1);
                             }
                         }
@@ -631,6 +633,7 @@ const main = function (params) {
                                     if (bail) {
                                         logger.error(`An error occurred in writing file (From: ${copyFile.from} ; To: ${copyFile.to}).`);
                                         logger.error('Exiting the copy-files-from-to operation with exit code 1 since the "bail" option was set.');
+                                        // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
                                         process.exit(1);
                                     }
                                     cb();
@@ -684,6 +687,7 @@ const main = function (params) {
                 logger.warn('\nEncountered ' + warningsEncountered + ' warnings. Please check.');
             }
             logger.error('Error: Please resolve the above mentioned warnings. Exiting with code 1.');
+            // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
             process.exit(1);
         };
 

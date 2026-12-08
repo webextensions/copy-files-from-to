@@ -66,6 +66,7 @@ const utils = {
         if (e) {
             logger.error(e);
         }
+        // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
         process.exit(1);
     },
 
@@ -94,6 +95,7 @@ const utils = {
                 logger.error('\n' + chalk.bold.underline('Error details:'));
                 logger.error(e);
 
+                // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
                 process.exit(1);
             }
         }
@@ -153,6 +155,7 @@ const utils = {
                     logger.error('Error: Unable to set terser options for preserving code comments. Please check your configuration.');
                     logger.error(e);
 
+                    // eslint-disable-next-line n/no-process-exit -- CLI exits with a status code on purpose
                     process.exit(1);
                 }
             }
