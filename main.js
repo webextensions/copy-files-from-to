@@ -80,16 +80,14 @@ const main = function (params) {
     if (paramOutdated) {
         const arrFromAndLatest = [];
 
-        for (let i = 0; i < copyFiles.length; i++) {
-            const copyFile = copyFiles[i];
+        for (const copyFile of copyFiles) {
             const from = copyFile.from;
             if (!(from && typeof from === 'object')) {
                 continue;
             }
             const modes = Object.keys(from);
-            for (let j = 0; j < modes.length; j++) {
-                const thisMode = modes[j],
-                    fromMode = from[thisMode];
+            for (const thisMode of modes) {
+                const fromMode = from[thisMode];
                 if (!(fromMode.src && fromMode.latest)) {
                     continue;
                 }
@@ -103,7 +101,7 @@ const main = function (params) {
 
         if (paramVerbose) {
             logger.verbose('Need to check for updates for the following entries:');
-            logger.verbose(JSON.stringify(arrFromAndLatest, null, '    '));
+            logger.verbose(JSON.stringify(arrFromAndLatest, null, ' '.repeat(4)));
         }
 
         const compareSrcAndLatest = function (arrSrcAndLatest) {
@@ -169,15 +167,15 @@ const main = function (params) {
         const WHEN_FILE_EXISTS_NOTIFY_ABOUT_AVAILABLE_CHANGE = 'notify-about-available-change',
             WHEN_FILE_EXISTS_OVERWRITE = 'overwrite',
             WHEN_FILE_EXISTS_DO_NOTHING = 'do-nothing',
-            ARR_WHEN_FILE_EXISTS = [
+            WHEN_FILE_EXISTS_VALUES = new Set([
                 WHEN_FILE_EXISTS_NOTIFY_ABOUT_AVAILABLE_CHANGE,
                 WHEN_FILE_EXISTS_OVERWRITE,
                 WHEN_FILE_EXISTS_DO_NOTHING
-            ];
+            ]);
         let whenFileExists = paramWhenFileExists;
-        if (ARR_WHEN_FILE_EXISTS.indexOf(whenFileExists) === -1) {
+        if (!WHEN_FILE_EXISTS_VALUES.has(whenFileExists)) {
             whenFileExists = copyFilesSettings.whenFileExists;
-            if (ARR_WHEN_FILE_EXISTS.indexOf(whenFileExists) === -1) {
+            if (!WHEN_FILE_EXISTS_VALUES.has(whenFileExists)) {
                 whenFileExists = WHEN_FILE_EXISTS_DO_NOTHING;
             }
         }
@@ -254,7 +252,7 @@ const main = function (params) {
                             for (const globPart of from) {
                                 if (typeof globPart === 'string') {
                                     if (globPart.charAt(0) === '!')
-                                        globPatterns.push('!' + unixify(path.join(configFileSourceDirectory, globPart.substring(1))));
+                                        globPatterns.push('!' + unixify(path.join(configFileSourceDirectory, globPart.slice(1))));
                                     else
                                         globPatterns.push(unixify(path.join(configFileSourceDirectory, globPart)));
                                 } else {
@@ -314,7 +312,7 @@ const main = function (params) {
                         logger.warn('    Otherwise, add ' + chalk.blue('"skip": true') + ' under "to" for mode: ' + applicableModesForSkip);
                     }
 
-                    logger.warn('    ' + JSON.stringify(copyFile, null, '    ').replace(/\n/g, '\n    '));
+                    logger.warn(' '.repeat(4) + JSON.stringify(copyFile, null, ' '.repeat(4)).replaceAll('\n', '\n    '));
                 }
 
                 return null;
@@ -346,11 +344,11 @@ const main = function (params) {
 
                     if (typeof copyFile.from === 'string' && isGlob(copyFile.from)) {
                         // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
-                        const escapedCopyFileFrom = copyFile.from.replace(/\(/g, '\\(');
+                        const escapedCopyFileFrom = copyFile.from.replaceAll('(', String.raw`\(`);
                         return fastGlob.sync([escapedCopyFileFrom], { dot: !copyFilesSettings.ignoreDotFilesAndFolders });
                     } else if (copyFile.from.globPatterns) {
                         // TODO: Find a better way to escape the glob pattern; Ref: https://github.com/webextensions/copy-files-from-to/issues/21
-                        const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( (globPattern) => globPattern.replace(/\(/g, '\\(') );
+                        const escapedCopyFileFromGlobPatterns = copyFile.from.globPatterns.map( (globPattern) => globPattern.replaceAll('(', String.raw`\(`) );
                         return fastGlob.sync(
                             escapedCopyFileFromGlobPatterns,
                             Object.assign({ dot: !copyFilesSettings.ignoreDotFilesAndFolders }, copyFile.from.globSettings)
@@ -433,7 +431,7 @@ const main = function (params) {
                 (fileExists && overwriteIfFileAlreadyExists)
             ) {
                 try {
-                    if (to[to.length - 1] === '/') {
+                    if (to.at(-1) === '/') {
                         const stats = fs.statSync(to);
                         if (stats.isDirectory()) {
                             if (typeof intendedFrom === 'string' && !isGlob(intendedFrom)) {

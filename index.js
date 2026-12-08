@@ -138,7 +138,7 @@ if (require.main === module) {
             }
         }
     } catch (e) {
-        utils.exitWithError(e, 'Invalid (C)JSON data:\n    ' + cjsonText.replace(/\n/g, '\n    '));
+        utils.exitWithError(e, 'Invalid (C)JSON data:\n    ' + cjsonText.replaceAll('\n', '\n    '));
     }
 
     main({

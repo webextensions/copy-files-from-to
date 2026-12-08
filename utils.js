@@ -31,21 +31,26 @@ const utils = {
     },
     getColoredTypeString: function (encoding) {
         switch (encoding) {
-            case 'remote': return chalk.cyan('remote');
-            case 'binary': return chalk.yellow('binary');
-            case 'utf8': return ' utf8 ';
-            default: return chalk.red(encoding);
+            case 'remote': {
+                return chalk.cyan('remote');
+            }
+            case 'binary': {
+                return chalk.yellow('binary');
+            }
+            case 'utf8': {
+                return ' utf8 ';
+            }
+            default: {
+                return chalk.red(encoding);
+            }
         }
     },
     isRemoteResource: function (resourcePath) {
-        if (
+        return (
             resourcePath.indexOf('https://') === 0 ||
             resourcePath.indexOf('http://') === 0 ||
             resourcePath.indexOf('ftp://') === 0
-        ) {
-            return true;
-        }
-        return false;
+        );
     },
     getRelativePath: function (wrt, fullPath) {
         if (utils.isRemoteResource(fullPath)) {
@@ -75,7 +80,7 @@ const utils = {
 
     ensureDirectoryExistence: function (dirPath) {
         const dirname = (
-            dirPath[dirPath.length - 1] === '/' ?
+            dirPath.at(-1) === '/' ?
                 unixify(path.normalize(dirPath)) :
                 unixify(path.dirname(dirPath))
         );
@@ -103,7 +108,7 @@ const utils = {
         if (removeSourceMappingURL) {
             // LAZY: This approach is simple enough and seems to work well for the common known cases.
             //       As and when any issues are encountered, this code can be improved.
-            code = String(code).split('//# sourceMappingURL=')[0];
+            code = String(code).split('//# sourceMappingURL=', 1)[0];
             data.consoleCommand ||= {};
             data.consoleCommand.sourceMappingUrl = 'Note: Removed "sourceMappingURL"';
         }
@@ -127,14 +132,10 @@ const utils = {
                 try {
                     terserOptionsToUse.format ||= {};
                     terserOptionsToUse.format.comments = function (_, comment) {
-                        if (
+                        return (
                             comment.value.charAt(0) === '!' ||
                             /cc_on|copyright|license|preserve/i.test(comment.value)
-                        ) {
-                            return true;
-                        } else {
-                            return false;
-                        }
+                        );
 
                         // if (comment.type === 'comment2') { // multiline comment
                         //     return /@preserve|@license|@cc_on/i.test(comment.value);
