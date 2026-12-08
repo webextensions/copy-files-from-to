@@ -64,11 +64,11 @@ var main = function (params) {
     copyFiles = (function (copyFiles) {
         var copyFilesWithOnly = [];
 
-        copyFiles.forEach(function (copyFile) {
+        for (const copyFile of copyFiles) {
             if (copyFile.only) {
                 copyFilesWithOnly.push(copyFile);
             }
-        });
+        }
 
         if (copyFilesWithOnly.length) {
             return copyFilesWithOnly;
@@ -249,7 +249,7 @@ var main = function (params) {
                             // If array, it's a glob instruction. Any objects are
                             var globPatterns = [];
                             var globSettings = {};
-                            from.forEach( globPart => {
+                            for (const globPart of from) {
                                 if (typeof globPart === 'string') {
                                     if (globPart.charAt(0) === '!')
                                         globPatterns.push('!' + unixify(path.join(configFileSourceDirectory, globPart.substring(1))));
@@ -258,7 +258,7 @@ var main = function (params) {
                                 } else {
                                     Object.assign(globSettings, globPart);
                                 }
-                            });
+                            }
                             return {
                                 globPatterns,
                                 globSettings,
@@ -321,7 +321,7 @@ var main = function (params) {
 
         copyFiles = (function () {
             var arr = [];
-            copyFiles.forEach(function (copyFile) {
+            for (const copyFile of copyFiles) {
                 if (copyFile && copyFile.from) {
                     var entries = function() {
                         if (
@@ -355,7 +355,7 @@ var main = function (params) {
                         }
                     }();
                     if (entries && entries.length) {
-                        entries.forEach(function (entry) {
+                        for (const entry of entries) {
                             var ob = JSON.parse(JSON.stringify(copyFile));
                             ob.from = entry;
 
@@ -387,7 +387,7 @@ var main = function (params) {
                                 )
                             );
                             arr.push(ob);
-                        });
+                        }
                     } else {
                         if (copyFile.from.globPatterns) {
                             // do nothing
@@ -396,7 +396,7 @@ var main = function (params) {
                         }
                     }
                 }
-            });
+            }
             return arr;
         }());
 
