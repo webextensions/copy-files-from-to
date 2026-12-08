@@ -3,8 +3,8 @@
 // To debug:
 //     $ node --inspect-brk ./index.js --config test/<test-name>/copy-files-from-to.json
 
-var path = require('path'),
-    fs = require('fs');
+var path = require('node:path'),
+    fs = require('node:fs');
 
 var unixify = require('unixify');
 var cjson = require('cjson');

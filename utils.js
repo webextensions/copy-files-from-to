@@ -1,5 +1,5 @@
-var path = require('path'),
-    fs = require('fs');
+var path = require('node:path'),
+    fs = require('node:fs');
 
 var axios = require('axios'),
     mkdirp = require('mkdirp'),

@@ -1,6 +1,6 @@
 /* globals describe, it */
 
-var path = require('path');
+var path = require('node:path');
 
 var shell = require('shelljs');
 
