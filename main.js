@@ -1,20 +1,20 @@
-var path = require('node:path'),
+const path = require('node:path'),
     fs = require('node:fs');
 
-var async = require('async'),
+const async = require('async'),
     _ = require('lodash'),
     fastGlob = require('fast-glob'),
     globParent = require('glob-parent'),
     isGlob = require('is-glob'),
     md5 = require('md5');
 
-var unixify = require('unixify');
+const unixify = require('unixify');
 
-var utils = require('./utils.js');
+const utils = require('./utils.js');
 const logger = utils.logger;
-var chalk = logger.chalk;
+const chalk = logger.chalk;
 
-var packageJson = require('./package.json');
+const packageJson = require('./package.json');
 
 const getNeedsMinify = function (copyFile, copyFilesSettings) {
     let minifyJs = utils.booleanIntention(copyFilesSettings.minifyJs, false);
@@ -49,20 +49,20 @@ const getNeedsMinify = function (copyFile, copyFilesSettings) {
     return minifyJs;
 };
 
-var main = function (params) {
-    var paramVerbose = params.paramVerbose;
-    var paramOutdated = params.paramOutdated;
-    var paramWhenFileExists = params.paramWhenFileExists;
-    var cwd = params.cwd || unixify(process.cwd());
-    var copyFiles = params.copyFiles || [];
-    var copyFilesSettings = params.copyFilesSettings || {};
-    var bail = copyFilesSettings.bail || false; // TODO: Document this feature
-    var configFileSourceDirectory = params.configFileSourceDirectory || cwd;
-    var mode = params.mode || 'default';
+const main = function (params) {
+    const paramVerbose = params.paramVerbose;
+    const paramOutdated = params.paramOutdated;
+    const paramWhenFileExists = params.paramWhenFileExists;
+    const cwd = params.cwd || unixify(process.cwd());
+    let copyFiles = params.copyFiles || [];
+    const copyFilesSettings = params.copyFilesSettings || {};
+    const bail = copyFilesSettings.bail || false; // TODO: Document this feature
+    const configFileSourceDirectory = params.configFileSourceDirectory || cwd;
+    const mode = params.mode || 'default';
 
     // ".only" is useful for debugging (This feature is not mentioned in documentation)
     copyFiles = (function (copyFiles) {
-        var copyFilesWithOnly = [];
+        const copyFilesWithOnly = [];
 
         for (const copyFile of copyFiles) {
             if (copyFile.only) {
@@ -78,18 +78,18 @@ var main = function (params) {
     }(copyFiles));
 
     if (paramOutdated) {
-        var arrFromAndLatest = [];
+        const arrFromAndLatest = [];
 
-        for (var i = 0; i < copyFiles.length; i++) {
-            var copyFile = copyFiles[i];
+        for (let i = 0; i < copyFiles.length; i++) {
+            const copyFile = copyFiles[i];
             const from = copyFile.from;
             if (from && typeof from === 'object') {
-                var modes = Object.keys(from);
-                for (var j = 0; j < modes.length; j++) {
-                    var thisMode = modes[j],
+                const modes = Object.keys(from);
+                for (let j = 0; j < modes.length; j++) {
+                    const thisMode = modes[j],
                         fromMode = from[thisMode];
                     if (fromMode.src && fromMode.latest) {
-                        var ob = {
+                        const ob = {
                             src: fromMode.src,
                             latest: fromMode.latest
                         };
@@ -104,14 +104,14 @@ var main = function (params) {
             logger.verbose(JSON.stringify(arrFromAndLatest, null, '    '));
         }
 
-        var compareSrcAndLatest = function (arrSrcAndLatest) {
+        const compareSrcAndLatest = function (arrSrcAndLatest) {
             async.eachLimit(
                 arrSrcAndLatest,
                 8,
                 function (srcAndLatest, callback) {
-                    var resourceSrc = srcAndLatest.src,
+                    let resourceSrc = srcAndLatest.src,
                         resourceSrcContents = null;
-                    var resourceLatest = srcAndLatest.latest,
+                    let resourceLatest = srcAndLatest.latest,
                         resourceLatestContents = null;
 
                     async.parallel(
@@ -164,7 +164,7 @@ var main = function (params) {
             logger.warn('There are no "from" entries for which "from.<mode>.src" file needs to be compared with "from.<mode>.latest" file.');
         }
     } else {
-        var WHEN_FILE_EXISTS_NOTIFY_ABOUT_AVAILABLE_CHANGE = 'notify-about-available-change',
+        const WHEN_FILE_EXISTS_NOTIFY_ABOUT_AVAILABLE_CHANGE = 'notify-about-available-change',
             WHEN_FILE_EXISTS_OVERWRITE = 'overwrite',
             WHEN_FILE_EXISTS_DO_NOTHING = 'do-nothing',
             ARR_WHEN_FILE_EXISTS = [
@@ -172,26 +172,26 @@ var main = function (params) {
                 WHEN_FILE_EXISTS_OVERWRITE,
                 WHEN_FILE_EXISTS_DO_NOTHING
             ];
-        var whenFileExists = paramWhenFileExists;
+        let whenFileExists = paramWhenFileExists;
         if (ARR_WHEN_FILE_EXISTS.indexOf(whenFileExists) === -1) {
             whenFileExists = copyFilesSettings.whenFileExists;
             if (ARR_WHEN_FILE_EXISTS.indexOf(whenFileExists) === -1) {
                 whenFileExists = WHEN_FILE_EXISTS_DO_NOTHING;
             }
         }
-        var overwriteIfFileAlreadyExists = (whenFileExists === WHEN_FILE_EXISTS_OVERWRITE),
+        const overwriteIfFileAlreadyExists = (whenFileExists === WHEN_FILE_EXISTS_OVERWRITE),
             notifyAboutAvailableChange = (whenFileExists === WHEN_FILE_EXISTS_NOTIFY_ABOUT_AVAILABLE_CHANGE);
 
-        var warningsEncountered = 0;
+        let warningsEncountered = 0;
 
         copyFiles = copyFiles.map(function normalizeData(copyFile) {
-            var latest = null;
-            var from = null,
+            let latest = null;
+            let from = null,
                 skipFrom = null;
             if (typeof copyFile.from === 'string' || Array.isArray(copyFile.from)) {
                 from = copyFile.from;
             } else {
-                var fromMode = copyFile.from[mode] || copyFile.from['default'] || {};
+                const fromMode = copyFile.from[mode] || copyFile.from['default'] || {};
                 if (typeof fromMode === 'string') {
                     from = fromMode;
                 } else {
@@ -201,7 +201,7 @@ var main = function (params) {
                 }
             }
 
-            var to,
+            let to,
                 skipTo = null,
                 removeSourceMappingURL = null,
                 toMode = null;
@@ -231,7 +231,7 @@ var main = function (params) {
                 to = null;
             }
 
-            var toFlat = null;
+            let toFlat = null;
             if (copyFile.toFlat) {
                 toFlat = true;
             }
@@ -247,8 +247,8 @@ var main = function (params) {
                         }
                         if (Array.isArray(from)) {
                             // If array, it's a glob instruction. Any objects are
-                            var globPatterns = [];
-                            var globSettings = {};
+                            const globPatterns = [];
+                            const globSettings = {};
                             for (const globPart of from) {
                                 if (typeof globPart === 'string') {
                                     if (globPart.charAt(0) === '!')
@@ -288,9 +288,9 @@ var main = function (params) {
 
                     logger.log('');
 
-                    var applicableModesForSkip = _.uniq(['"default"', '"' + mode + '"']).join(' / ');
+                    const applicableModesForSkip = _.uniq(['"default"', '"' + mode + '"']).join(' / ');
                     if (typeof from !== 'string' && !skipFrom) {
-                        var fromValuesToCheck = _.uniq([
+                        const fromValuesToCheck = _.uniq([
                             '"from"',
                             '"from.default"',
                             '"from.default.src"',
@@ -301,7 +301,7 @@ var main = function (params) {
                         logger.warn('    Otherwise, add ' + chalk.blue('"skip": true') + ' under "from" for mode: ' + applicableModesForSkip);
                     }
                     if (typeof to !== 'string' && !skipTo) {
-                        var toValuesToCheck = _.uniq([
+                        const toValuesToCheck = _.uniq([
                             '"to"',
                             '"to.default"',
                             '"to.default.dest"',
@@ -320,10 +320,10 @@ var main = function (params) {
         });
 
         copyFiles = (function () {
-            var arr = [];
+            const arr = [];
             for (const copyFile of copyFiles) {
                 if (copyFile && copyFile.from) {
-                    var entries = (function () {
+                    const entries = (function () {
                         if (
                             typeof copyFile.from === 'string' &&
                             !utils.isRemoteResource(copyFile.from)
@@ -356,14 +356,14 @@ var main = function (params) {
                     }());
                     if (entries && entries.length) {
                         for (const entry of entries) {
-                            var ob = JSON.parse(JSON.stringify(copyFile));
+                            const ob = JSON.parse(JSON.stringify(copyFile));
                             ob.from = entry;
 
-                            var intendedFrom = ob.intendedFrom;
+                            let intendedFrom = ob.intendedFrom;
                             if (Array.isArray(intendedFrom)) {
                                 intendedFrom = intendedFrom[0];
                             }
-                            var targetTo = unixify(
+                            let targetTo = unixify(
                                 path.relative(
                                     path.join(
                                         configFileSourceDirectory,
@@ -376,7 +376,7 @@ var main = function (params) {
                                 targetTo = path.relative(path.join(path.dirname(targetTo), '..'), targetTo);
                             }
                             if (copyFile.toFlat) {
-                                var fileName = path.basename(targetTo);
+                                const fileName = path.basename(targetTo);
                                 targetTo = fileName;
                             }
 
@@ -410,30 +410,30 @@ var main = function (params) {
             return copyFile;
         });
 
-        var writeContents = function (copyFile, options, cb) {
-            var to = copyFile.to,
+        const writeContents = function (copyFile, options, cb) {
+            let to = copyFile.to,
                 intendedFrom = copyFile.intendedFrom;
-            var contents = options.contents,
+            const contents = options.contents,
                 consoleCommand = options.consoleCommand,
                 overwriteIfFileAlreadyExists = options.overwriteIfFileAlreadyExists;
 
             utils.ensureDirectoryExistence(to);
 
-            var fileExists = fs.existsSync(to),
+            const fileExists = fs.existsSync(to),
                 fileDoesNotExist = !fileExists;
 
-            var avoidedFileOverwrite;
-            var finalPath = '';
+            let avoidedFileOverwrite;
+            let finalPath = '';
             if (
                 fileDoesNotExist ||
                 (fileExists && overwriteIfFileAlreadyExists)
             ) {
                 try {
                     if (to[to.length - 1] === '/') {
-                        var stats = fs.statSync(to);
+                        const stats = fs.statSync(to);
                         if (stats.isDirectory()) {
                             if (typeof intendedFrom === 'string' && !isGlob(intendedFrom)) {
-                                var fileName = path.basename(intendedFrom);
+                                const fileName = path.basename(intendedFrom);
                                 to = unixify(path.join(to, fileName));
                             }
                         }
@@ -446,7 +446,7 @@ var main = function (params) {
                     return;
                 }
                 if (copyFilesSettings.addReferenceToSourceOfOrigin) {
-                    var sourceDetails = intendedFrom;
+                    let sourceDetails = intendedFrom;
                     if (consoleCommand) {
                         if (consoleCommand.sourceMappingUrl) {
                             sourceDetails += '\n\n' + consoleCommand.sourceMappingUrl;
@@ -471,28 +471,28 @@ var main = function (params) {
             cb(null, avoidedFileOverwrite, finalPath || to);
         };
 
-        var checkForAvailableChange = function (copyFile, contentsOfFrom, config, cb) {
-            var notifyAboutAvailableChange = config.notifyAboutAvailableChange;
+        const checkForAvailableChange = function (copyFile, contentsOfFrom, config, cb) {
+            const notifyAboutAvailableChange = config.notifyAboutAvailableChange;
 
             if (notifyAboutAvailableChange) {
-                var to = copyFile.to;
+                const to = copyFile.to;
                 utils.readContents(to, function (err, contentsOfTo, encoding) {
                     if (err) {
                         cb(chalk.red(' (unable to read "to.<mode>.dest" file at path ' + to + ')'));
                         warningsEncountered++;
                     } else {
                         copyFile.encoding = encoding;
-                        var minifyJsTerserOptions = copyFilesSettings.minifyJsTerserOptions;
-                        var removeSourceMappingURL = copyFile.removeSourceMappingURL;
+                        const minifyJsTerserOptions = copyFilesSettings.minifyJsTerserOptions;
+                        const removeSourceMappingURL = copyFile.removeSourceMappingURL;
 
                         (async function () {
                             const needsMinify = getNeedsMinify(copyFile, copyFilesSettings);
-                            var response = await utils.additionalProcessing({
+                            const response = await utils.additionalProcessing({
                                 needsMinify,
                                 minifyJsTerserOptions,
                                 removeSourceMappingURL
                             }, contentsOfFrom);
-                            var processedCode = response.code;
+                            const processedCode = response.code;
 
                             if (copyFile.encoding === 'binary') {
                                 // Only run resource-intensive md5 on binary files
@@ -516,21 +516,21 @@ var main = function (params) {
             }
         };
 
-        var preWriteOperations = function (copyFile, contents, cb) {
-            var minifyJsTerserOptions = copyFilesSettings.minifyJsTerserOptions;
-            var removeSourceMappingURL = copyFile.removeSourceMappingURL;
+        const preWriteOperations = function (copyFile, contents, cb) {
+            const minifyJsTerserOptions = copyFilesSettings.minifyJsTerserOptions;
+            const removeSourceMappingURL = copyFile.removeSourceMappingURL;
             (async function () {
                 const needsMinify = getNeedsMinify(copyFile, copyFilesSettings);
-                var response = await utils.additionalProcessing({
+                const response = await utils.additionalProcessing({
                     needsMinify,
                     minifyJsTerserOptions,
                     removeSourceMappingURL
                 }, contents);
 
-                var processedCode = response.code;
-                var consoleCommand = response.consoleCommand;
+                const processedCode = response.code;
+                const consoleCommand = response.consoleCommand;
 
-                var data = {};
+                const data = {};
                 data.contentsAfterPreWriteOperations = processedCode;
                 if (consoleCommand) {
                     if (consoleCommand.minifyJs) {
@@ -552,25 +552,25 @@ var main = function (params) {
             })();
         };
 
-        var postWriteOperations = function (copyFile, originalContents, contentsAfterPreWriteOperations, config, cb) {
+        const postWriteOperations = function (copyFile, originalContents, contentsAfterPreWriteOperations, config, cb) {
             checkForAvailableChange(copyFile, originalContents, config, function (status) {
                 cb(status);
             });
         };
 
-        var doCopyFile = function (copyFile, cb) {
-            var from = copyFile.from,
+        const doCopyFile = function (copyFile, cb) {
+            const from = copyFile.from,
                 to = copyFile.to;
 
-            var printFrom = ' ' + chalk.gray(utils.getRelativePath(cwd, from));
-            var printFromToOriginal = ' ' + chalk.gray(utils.getRelativePath(cwd, to));
+            const printFrom = ' ' + chalk.gray(utils.getRelativePath(cwd, from));
+            const printFromToOriginal = ' ' + chalk.gray(utils.getRelativePath(cwd, to));
 
-            var successMessage = ' ' + chalk.green('✔') + ' Copied ',
+            const successMessage = ' ' + chalk.green('✔') + ' Copied ',
                 successMessageAvoidedFileOverwrite = ' ' + chalk.green('✔') + chalk.gray(' Already exists'),
                 errorMessageCouldNotReadFromSrc = ' ' + chalk.red('✗') + ' Could not read',
                 errorMessageFailedToCopy = ' ' + chalk.red('✗') + ' Failed to copy';
 
-            var destFileExists = fs.existsSync(to),
+            const destFileExists = fs.existsSync(to),
                 destFileDoesNotExist = !destFileExists;
             if (
                 destFileDoesNotExist ||
@@ -599,10 +599,10 @@ var main = function (params) {
                         return;
                     }
                     copyFile.encoding = encoding;
-                    var typeString = `[${utils.getColoredTypeString(encoding)}]`;
+                    const typeString = `[${utils.getColoredTypeString(encoding)}]`;
 
                     preWriteOperations(copyFile, contentsOfFrom, function (options) {
-                        var contentsAfterPreWriteOperations = options.contentsAfterPreWriteOperations,
+                        const contentsAfterPreWriteOperations = options.contentsAfterPreWriteOperations,
                             consoleCommand = options.consoleCommand;
                         writeContents(
                             copyFile,
@@ -620,7 +620,7 @@ var main = function (params) {
                                     } catch (e) { // eslint-disable-line no-unused-vars
                                         // do nothing
                                     }
-                                    let printFromTo = printFrom + ' to ' + printTo;
+                                    const printFromTo = printFrom + ' to ' + printTo;
 
                                     logger.error(errorMessageFailedToCopy + printFromTo);
                                     if (bail) {
@@ -631,8 +631,8 @@ var main = function (params) {
                                     cb();
                                     return;
                                 } else {
-                                    let printTo = ' ' + chalk.gray(utils.getRelativePath(cwd, finalPath));
-                                    let printFromTo = printFrom + ' to' + printTo;
+                                    const printTo = ' ' + chalk.gray(utils.getRelativePath(cwd, finalPath));
+                                    const printFromTo = printFrom + ' to' + printTo;
 
                                     postWriteOperations(
                                         copyFile,
@@ -647,7 +647,7 @@ var main = function (params) {
                                             } else {
                                                 // Copying value of "destFileDoesNotExist" to "destFileDidNotExist" since that has a better
                                                 // sematic name for the given context
-                                                var destFileDidNotExist = destFileDoesNotExist;
+                                                const destFileDidNotExist = destFileDoesNotExist;
                                                 if (destFileDidNotExist) {
                                                     logger.log(successMessage + typeString + printFromTo);
                                                 } else {
@@ -668,7 +668,7 @@ var main = function (params) {
             }
         };
 
-        var done = function (warningsEncountered) {
+        const done = function (warningsEncountered) {
             if (warningsEncountered) {
                 if (warningsEncountered === 1) {
                     logger.warn('\nEncountered ' + warningsEncountered + ' warning. Please check.');

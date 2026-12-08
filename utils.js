@@ -1,17 +1,17 @@
-var path = require('node:path'),
+const path = require('node:path'),
     fs = require('node:fs');
 
-var axios = require('axios'),
+const axios = require('axios'),
     mkdirp = require('mkdirp'),
     { minify: minifyViaTerser } = require('terser'),
     isUtf8 = require('is-utf8');
 
-var unixify = require('unixify');
+const unixify = require('unixify');
 
-var { createNoteDownInstance } = require('note-down');
+const { createNoteDownInstance } = require('note-down');
 const logger = createNoteDownInstance();
 logger.removeOption('showLogLine');
-var chalk = logger.chalk;
+const chalk = logger.chalk;
 
 const utils = {
     logger,
@@ -74,7 +74,7 @@ const utils = {
     },
 
     ensureDirectoryExistence: function (dirPath) {
-        var dirname = (
+        const dirname = (
             dirPath[dirPath.length - 1] === '/' ?
                 unixify(path.normalize(dirPath)) :
                 unixify(path.dirname(dirPath))
@@ -95,10 +95,10 @@ const utils = {
     },
 
     additionalProcessing: async function (additionalOptions, code) {
-        var needsMinify = additionalOptions.needsMinify;
-        var minifyJsTerserOptions = additionalOptions.minifyJsTerserOptions;
-        var removeSourceMappingURL = additionalOptions.removeSourceMappingURL;
-        var data = {};
+        const needsMinify = additionalOptions.needsMinify;
+        const minifyJsTerserOptions = additionalOptions.minifyJsTerserOptions;
+        const removeSourceMappingURL = additionalOptions.removeSourceMappingURL;
+        const data = {};
 
         if (removeSourceMappingURL) {
             // LAZY: This approach is simple enough and seems to work well for the common known cases.
@@ -155,11 +155,11 @@ const utils = {
                     process.exit(1);
                 }
             }
-            var result = await minifyViaTerser(
+            const result = await minifyViaTerser(
                 String(code),
                 terserOptionsToUse
             );
-            var consoleCommand;
+            let consoleCommand;
             if (minifyJsTerserOptions) {
                 consoleCommand = 'terser.minify() with options ' + JSON.stringify(minifyJsTerserOptions);
             } else {
@@ -197,9 +197,9 @@ const utils = {
             })();
         } else {
             try {
-                var rawContents = fs.readFileSync(sourceFullPath);
-                var encoding = utils.getEncoding(rawContents);
-                var contents = encoding === 'binary' ?
+                const rawContents = fs.readFileSync(sourceFullPath);
+                const encoding = utils.getEncoding(rawContents);
+                const contents = encoding === 'binary' ?
                     rawContents :
                     rawContents.toString('utf8');
                 cb(null, contents, encoding);

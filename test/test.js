@@ -1,20 +1,20 @@
 /* globals describe, it */
 
-var path = require('node:path');
+const path = require('node:path');
 
-var shell = require('shelljs');
+const shell = require('shelljs');
 
-var chai = require('chai');
-var chaiFiles = require('chai-files');
+const chai = require('chai');
+const chaiFiles = require('chai-files');
 
 chai.use(chaiFiles);
 
-var expect = chai.expect;
-var file = chaiFiles.file;
+const expect = chai.expect;
+const file = chaiFiles.file;
 
-var { rimrafSync } = require('rimraf');
+const { rimrafSync } = require('rimraf');
 
-var copyFilesFromTo = require('../index.js');       // eslint-disable-line no-unused-vars
+const copyFilesFromTo = require('../index.js');       // eslint-disable-line no-unused-vars
 
 // const SILENT = false; // DEV-HELPER: DEBUG-HELPER:
 const SILENT = true;
@@ -32,11 +32,11 @@ describe('package', function () {
         });
 
         it('should be able to copy files from a json config', function (done) {
-            var basicUsageDir = path.join(__dirname, 'basic-usage');
+            const basicUsageDir = path.join(__dirname, 'basic-usage');
 
             rimrafSync(path.join(basicUsageDir, 'scripts'));
 
-            var
+            const
                 consolePanelJsOriginal  = path.join(basicUsageDir, 'expected-output', 'scripts', 'console-panel', 'console-panel.js'),
                 consolePanelJs          = path.join(basicUsageDir,                    'scripts', 'console-panel', 'console-panel.js'),
 
@@ -63,12 +63,12 @@ describe('package', function () {
         });
 
         it('should be able to copy files from a cjson config', function (done) {
-            var advancedUsageDir = path.join(__dirname, 'advanced-usage');
+            const advancedUsageDir = path.join(__dirname, 'advanced-usage');
 
             rimrafSync(path.join(advancedUsageDir, 'public'));
             rimrafSync(path.join(advancedUsageDir, 'scripts'));
 
-            var
+            const
                 underscoreJsOriginal   = path.join(advancedUsageDir, 'expected-output', 'scripts', 'underscore.js'),
                 underscoreJs           = path.join(advancedUsageDir,                    'scripts', 'underscore.js'),
 
@@ -111,11 +111,11 @@ describe('package', function () {
         });
 
         it('should be able to copy a file in custom mode', function (done) {
-            var dirToUse = path.join(__dirname, 'test-copy-file-in-custom-mode');
+            const dirToUse = path.join(__dirname, 'test-copy-file-in-custom-mode');
 
             rimrafSync(path.join(dirToUse, 'scripts'));
 
-            var
+            const
                 underscoreJsMapOriginal = path.join(dirToUse, 'expected-output', 'scripts', 'underscore.js.map'),
                 underscoreJsMap         = path.join(dirToUse,                    'scripts', 'underscore.js.map');
 
@@ -134,12 +134,12 @@ describe('package', function () {
         });
 
         it('should be able to copy files from parent folder', function (done) {
-            var testCopyFilesFromParentFolderDir = path.join(__dirname, 'test-copy-files-from-parent-folder');
-            var cwdToUse = path.join(testCopyFilesFromParentFolderDir, 'folder-input-1', 'folder-input-2');
+            const testCopyFilesFromParentFolderDir = path.join(__dirname, 'test-copy-files-from-parent-folder');
+            const cwdToUse = path.join(testCopyFilesFromParentFolderDir, 'folder-input-1', 'folder-input-2');
 
             rimrafSync(path.join(testCopyFilesFromParentFolderDir, 'dest'));
 
-            var
+            const
                 consolePanelJsOriginal  = path.join(testCopyFilesFromParentFolderDir, 'code', 'console-panel.js'),
                 consolePanelCssOriginal = path.join(testCopyFilesFromParentFolderDir, 'code', 'console-panel.css'),
 
@@ -168,13 +168,13 @@ describe('package', function () {
         });
 
         it('should be able to read copy instructions from package.json file as a fallback', function (done) {
-            var cwdToUse = path.join(__dirname, 'test-copy-instructions-from-package-json');
+            const cwdToUse = path.join(__dirname, 'test-copy-instructions-from-package-json');
 
             rimrafSync(path.join(cwdToUse, 'scripts'));
 
             // There are multiple files which are being copied, but we need to test only one of them to verify
             // if instructions are being read from package.json file
-            var
+            const
                 jqueryJsOriginal = path.join(cwdToUse, 'node_modules', 'jquery', 'dist', 'jquery.js'),
                 jqueryJs         = path.join(cwdToUse, 'scripts', 'jquery', 'jquery.js');
 

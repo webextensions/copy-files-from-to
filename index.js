@@ -3,38 +3,38 @@
 // To debug:
 //     $ node --inspect-brk ./index.js --config test/<test-name>/copy-files-from-to.json
 
-var path = require('node:path'),
+const path = require('node:path'),
     fs = require('node:fs');
 
-var unixify = require('unixify');
-var cjson = require('cjson');
+const unixify = require('unixify');
+const cjson = require('cjson');
 
-var utils = require('./utils.js');
+const utils = require('./utils.js');
 const logger = utils.logger;
-var chalk = logger.chalk;
+const chalk = logger.chalk;
 
-var yargs = require('yargs');
-var { hideBin } = require('yargs/helpers');
+const yargs = require('yargs');
+const { hideBin } = require('yargs/helpers');
 
-var argv = yargs(hideBin(process.argv))
+const argv = yargs(hideBin(process.argv))
     .help(false)
     .version(false)
     .parse();
 
-var main = require('./main.js');
+const main = require('./main.js');
 
-var paramHelp = argv.h || argv.help,
+const paramHelp = argv.h || argv.help,
     paramVersion = argv.v || argv.version,
     paramVerbose = argv.verbose,
     paramSilent = argv.silent,
     paramOutdated = argv.outdated,
     paramWhenFileExists = argv.whenFileExists;
 
-var packageJson = require('./package.json');
+const packageJson = require('./package.json');
 
-var nodeVersion = process.versions.node;
+const nodeVersion = process.versions.node;
 
-var cwd = unixify(process.cwd());
+const cwd = unixify(process.cwd());
 
 if (paramSilent) {
     logger.log = function () {};
@@ -43,7 +43,7 @@ if (paramSilent) {
 }
 
 if (require.main === module) {
-    var showHelp = function () {
+    const showHelp = function () {
         logger.log([
             '',
             chalk.bold('Usage:'),
@@ -89,7 +89,7 @@ if (require.main === module) {
         }
     }
 
-    var configFile = argv.config;
+    let configFile = argv.config;
     if (!configFile) {
         if (fs.existsSync(path.resolve(cwd, 'copy-files-from-to.cjson'))) {
             configFile = 'copy-files-from-to.cjson';
@@ -107,7 +107,7 @@ if (require.main === module) {
         }
     }
 
-    var configFileSource,
+    let configFileSource,
         configFileSourceDirectory;
 
     if (configFile.indexOf('/') === 0 || configFile.indexOf('\\') === 0) { // readListFromFile has an absolute path
@@ -117,7 +117,7 @@ if (require.main === module) {
     }
     configFileSourceDirectory = unixify(path.dirname(configFileSource));
 
-    var cjsonText;
+    let cjsonText;
     try {
         logger.info('Reading copy instructions from file ' + utils.getRelativePath(cwd, configFileSource));
         cjsonText = fs.readFileSync(configFileSource, 'utf8');
@@ -126,10 +126,10 @@ if (require.main === module) {
         utils.exitWithError(e, 'Error in reading file: ' + configFileSource);
     }
 
-    var copyFiles = [],
+    let copyFiles = [],
         copyFilesSettings = {};
     try {
-        var cjsonData = cjson.parse(cjsonText);
+        const cjsonData = cjson.parse(cjsonText);
         if (cjsonData instanceof Object) {
             if (Array.isArray(cjsonData.copyFiles)) {
                 copyFiles = cjsonData.copyFiles;
