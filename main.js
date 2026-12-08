@@ -4,7 +4,7 @@ const path = require('node:path'),
 const async = require('async'),
     _ = require('lodash'),
     fastGlob = require('fast-glob'),
-    globParent = require('glob-parent'),
+    globParent = require('glob-parent').default,
     isGlob = require('is-glob'),
     md5 = require('md5');
 
