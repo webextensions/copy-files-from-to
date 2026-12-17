@@ -16,7 +16,7 @@ $ npm install --global copy-files-from-to
 # How to use
 In your `package.json` file, add the `"copyFiles"` and `"copyFilesSettings"` (optional) instructions as described in this section.
 
-Alternatively, you may create a file, say, `copy-files-from-to.json` or `copy-files-from-to.cjson` [(JSON with comments)](https://github.com/kof/node-cjson) in your project and refer to the following usage examples.
+Alternatively, you may create a file, like, `copy-files-from-to.json` or `copy-files-from-to.cjson` [(JSON with comments)](https://github.com/kof/node-cjson) in your project and refer to the following usage examples.
 
 ## Basic usage
 Sample file: [package.json](test/test-copy-instructions-from-package-json/package.json)
