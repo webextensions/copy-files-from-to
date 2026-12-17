@@ -10,7 +10,7 @@ Copy files from one path to another, based on the instructions provided in a con
 
 # Installation
 ```sh
-$ npm install -g copy-files-from-to
+$ npm install --global copy-files-from-to
 ```
 
 # How to use
