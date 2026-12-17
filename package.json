@@ -1,6 +1,6 @@
 {
     "name": "copy-files-from-to",
-    "version": "4.0.1",
+    "version": "5.0.0",
     "description": "Copy files from one path to another, based on the instructions provided in a configuration file.",
     "engines": {
         "node": ">=22.15.0"
